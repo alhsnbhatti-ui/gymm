@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="تمارين">
+<meta name="theme-color" content="#0f0f0d">
+<title>تمارين</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap');
+
+:root {
+  --bg: #0f0f0d;
+  --surface: #1a1a17;
+  --surface2: #222220;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.13);
+  --text: #e8e6de;
+  --text2: #9c9a90;
+  --text3: #5a5a55;
+  --accent: #c8f060;
+  --accent-dim: rgba(200,240,96,0.12);
+  --red: #ff6b6b; --red-bg: rgba(255,107,107,0.1);
+  --blue: #60b4f0; --blue-bg: rgba(96,180,240,0.1);
+  --amber: #f0c060; --amber-bg: rgba(240,192,96,0.1);
+  --green: #60f0a8; --green-bg: rgba(96,240,168,0.1);
+  --r: 14px; --r-sm: 9px;
+  --tab-h: 64px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; background: var(--bg); }
+body { font-family: 'IBM Plex Sans Arabic', sans-serif; color: var(--text); overscroll-behavior: none; }
+
+/* ── Layout ── */
+.app { display: flex; flex-direction: column; height: 100%; height: 100dvh; }
+.screen { display: none; flex: 1; overflow-y: auto; overflow-x: hidden; padding: 16px 16px calc(var(--tab-h) + var(--safe-bottom) + 16px); }
+.screen.active { display: block; }
+.tabbar { position: fixed; bottom: 0; left: 0; right: 0; height: calc(var(--tab-h) + var(--safe-bottom)); padding-bottom: var(--safe-bottom); background: var(--surface); border-top: 1px solid var(--border); display: flex; z-index: 100; }
+.tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; transition: opacity .15s; border: none; background: none; color: var(--text3); font-family: inherit; padding: 0; }
+.tab.on { color: var(--accent); }
+.tab svg { width: 22px; height: 22px; }
+.tab span { font-size: 10px; font-weight: 500; }
+
+/* ── Typography ── */
+.page-title { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+.page-sub { font-size: 13px; color: var(--text2); margin-bottom: 20px; }
+.section-label { font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: .08em; margin: 20px 0 10px; }
+
+/* ── Cards ── */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 16px; margin-bottom: 10px; }
+.card-flush { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); margin-bottom: 10px; overflow: hidden; }
+
+/* ── Pills ── */
+.pill { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 20px; display: inline-block; }
+.pill-green { background: var(--green-bg); color: var(--green); }
+.pill-red { background: var(--red-bg); color: var(--red); }
+.pill-blue { background: var(--blue-bg); color: var(--blue); }
+.pill-amber { background: var(--amber-bg); color: var(--amber); }
+.pill-dim { background: rgba(255,255,255,0.06); color: var(--text2); }
+
+/* ── Buttons ── */
+.btn-primary { width: 100%; padding: 15px; font-size: 15px; font-weight: 600; border-radius: var(--r); cursor: pointer; background: var(--accent); color: #0f0f0d; border: none; font-family: inherit; transition: opacity .15s; margin-top: 12px; }
+.btn-primary:disabled { opacity: .3; }
+.btn-ghost { background: var(--surface2); border: 1px solid var(--border2); color: var(--text); border-radius: var(--r-sm); padding: 8px 14px; font-size: 13px; font-weight: 500; font-family: inherit; cursor: pointer; }
+
+/* ── Day selector ── */
+.day-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 4px; }
+.day-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 13px; cursor: pointer; transition: all .15s; }
+.day-card:active { transform: scale(.97); }
+.day-card.sel { border-color: var(--accent); background: var(--accent-dim); }
+.day-card .dn { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+.day-card.sel .dn { color: var(--accent); }
+.day-card .ds { font-size: 11px; color: var(--text2); }
+
+/* ── Exercise log ── */
+.ex-block { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); margin-bottom: 10px; overflow: hidden; }
+.ex-hdr { padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+.ex-hdr-name { font-size: 13px; font-weight: 600; }
+.set-labels { display: grid; grid-template-columns: 26px 1fr 1fr 36px; gap: 6px; padding: 6px 14px; }
+.set-lbl { font-size: 10px; color: var(--text3); text-align: center; }
+.set-row { display: grid; grid-template-columns: 26px 1fr 1fr 36px; gap: 6px; padding: 7px 14px; border-top: 1px solid var(--border); align-items: center; }
+.set-num { font-size: 12px; color: var(--text3); font-weight: 600; text-align: center; }
+.set-inp { font-size: 14px; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 8px 6px; color: var(--text); width: 100%; text-align: center; font-family: inherit; -webkit-appearance: none; }
+.set-inp:focus { outline: none; border-color: var(--accent); background: rgba(200,240,96,0.05); }
+.set-check { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--border2); background: transparent; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; color: transparent; transition: all .2s; }
+.set-check.done { background: var(--accent); border-color: var(--accent); color: #0f0f0d; }
+
+/* ── Progress ── */
+.prog-wrap { padding: 12px 14px; border-top: 1px solid var(--border); background: var(--surface2); }
+.prog-info { display: flex; justify-content: space-between; font-size: 12px; color: var(--text2); margin-bottom: 6px; }
+.prog-bar { height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden; }
+.prog-fill { height: 100%; border-radius: 2px; background: var(--accent); transition: width .4s ease; }
+
+/* ── Note ── */
+.note-inp { width: 100%; padding: 12px; font-size: 14px; border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); color: var(--text); resize: none; font-family: inherit; }
+.note-inp:focus { outline: none; border-color: var(--accent); }
+
+/* ── History ── */
+.hist-item { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+.hist-item:last-child { border-bottom: none; }
+.hist-date { font-size: 11px; color: var(--text3); margin-bottom: 4px; }
+.hist-name { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+.hist-stats { display: flex; gap: 12px; flex-wrap: wrap; }
+.hist-stat { font-size: 12px; color: var(--text2); }
+.hist-stat strong { color: var(--text); font-weight: 600; }
+.hist-note-text { font-size: 12px; color: var(--text3); margin-top: 6px; font-style: italic; }
+
+/* ── Exercise guide ── */
+.guide-item { border-bottom: 1px solid var(--border); }
+.guide-item:last-child { border-bottom: none; }
+.guide-hdr { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; cursor: pointer; }
+.guide-hdr:active { background: var(--surface2); }
+.guide-name { font-size: 14px; font-weight: 600; }
+.guide-body { padding: 0 16px 14px; display: none; }
+.guide-body.open { display: block; }
+.guide-section { margin-bottom: 10px; }
+.guide-section-lbl { font-size: 10px; color: var(--text3); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
+.guide-section-txt { font-size: 13px; color: var(--text2); line-height: 1.6; }
+.muscle-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.muscle-chip { font-size: 11px; padding: 3px 9px; border-radius: 20px; background: var(--surface2); color: var(--text2); border: 1px solid var(--border); }
+.muscle-chip.primary { background: var(--red-bg); color: var(--red); border-color: transparent; }
+.guide-sets-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; }
+.guide-set-box { background: var(--surface2); border-radius: var(--r-sm); padding: 8px; text-align: center; }
+.guide-set-val { font-size: 13px; font-weight: 600; color: var(--text); }
+.guide-set-lbl { font-size: 10px; color: var(--text3); margin-top: 2px; }
+.tip-box { background: rgba(240,192,96,0.08); border: 1px solid rgba(240,192,96,0.2); border-radius: var(--r-sm); padding: 10px 12px; font-size: 12px; color: var(--amber); line-height: 1.6; margin-top: 10px; }
+.chevron { font-size: 14px; color: var(--text3); transition: transform .2s; }
+.chevron.open { transform: rotate(90deg); }
+
+/* ── PRs ── */
+.pr-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.pr-row:last-child { border-bottom: none; }
+.pr-name { font-size: 13px; color: var(--text); }
+.pr-val { font-size: 14px; font-weight: 600; color: var(--accent); }
+.pr-date { font-size: 11px; color: var(--text3); }
+
+/* ── Weight ── */
+.wt-form { display: flex; gap: 8px; margin-bottom: 4px; }
+.wt-inp { flex: 1; font-size: 16px; padding: 12px; border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); color: var(--text); font-family: inherit; }
+.wt-inp:focus { outline: none; border-color: var(--accent); }
+.wt-btn { padding: 12px 18px; border: 1px solid var(--accent); border-radius: var(--r); background: var(--accent-dim); color: var(--accent); font-weight: 600; font-family: inherit; font-size: 14px; cursor: pointer; white-space: nowrap; }
+.wt-goal-bar { margin: 14px 0; }
+.wt-goal-info { display: flex; justify-content: space-between; font-size: 12px; color: var(--text2); margin-bottom: 6px; }
+.wt-goal-bar .prog-bar { height: 6px; }
+.wt-entry { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.wt-entry:last-child { border-bottom: none; }
+.wt-entry-val { font-size: 16px; font-weight: 600; color: var(--text); }
+.wt-entry-date { font-size: 12px; color: var(--text3); }
+.wt-entry-diff { font-size: 12px; font-weight: 600; }
+
+/* ── Stats ── */
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 4px; }
+.stat-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 14px; text-align: center; }
+.stat-val { font-size: 26px; font-weight: 600; color: var(--accent); }
+.stat-lbl { font-size: 11px; color: var(--text2); margin-top: 3px; }
+.bar-chart-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.bar-chart-label { font-size: 12px; color: var(--text2); width: 72px; flex-shrink: 0; text-align: right; }
+.bar-track { flex: 1; height: 20px; background: rgba(255,255,255,0.04); border-radius: 4px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 4px; display: flex; align-items: center; justify-content: flex-start; padding-left: 8px; transition: width .6s ease; }
+.bar-fill span { font-size: 11px; font-weight: 600; color: var(--accent); }
+
+/* ── Toast ── */
+.toast { position: fixed; bottom: calc(var(--tab-h) + var(--safe-bottom) + 12px); left: 50%; transform: translateX(-50%) translateY(10px); background: var(--accent); color: #0f0f0d; padding: 11px 22px; border-radius: 20px; font-size: 13px; font-weight: 600; opacity: 0; transition: all .3s; pointer-events: none; white-space: nowrap; z-index: 200; font-family: inherit; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ── Empty ── */
+.empty { text-align: center; padding: 40px 20px; color: var(--text3); font-size: 13px; line-height: 1.8; }
+.empty-icon { font-size: 36px; margin-bottom: 10px; }
+
+/* ── Filter row ── */
+.filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; overflow-x: auto; padding-bottom: 2px; }
+.filter-row::-webkit-scrollbar { display: none; }
+.filter-btn { font-size: 12px; padding: 6px 14px; border: 1px solid var(--border2); border-radius: 20px; cursor: pointer; color: var(--text2); background: transparent; font-family: inherit; white-space: nowrap; transition: all .15s; }
+.filter-btn.on { background: var(--accent-dim); color: var(--accent); border-color: var(--accent); }
+
+/* ── Install banner ── */
+.install-banner { background: var(--accent-dim); border: 1px solid rgba(200,240,96,0.25); border-radius: var(--r); padding: 14px; margin-bottom: 16px; display: flex; align-items: center; gap: 12px; }
+.install-banner-text { flex: 1; font-size: 12px; color: var(--text2); line-height: 1.5; }
+.install-banner-text strong { color: var(--accent); }
+.install-close { background: none; border: none; color: var(--text3); font-size: 18px; cursor: pointer; padding: 0; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ══════════ SCREEN: LOG ══════════ -->
+  <div id="s-log" class="screen active">
+    <div class="page-title">تسجيل تمرين</div>
+    <p class="page-sub" id="todayStr"></p>
+
+    <div id="installBanner" class="install-banner" style="display:none">
+      <div class="install-banner-text">
+        <strong>أضف للشاشة الرئيسية</strong><br>
+        iOS: اضغط ⎙ ثم "Add to Home Screen" — Android: القائمة ⋮ ثم "تثبيت"
+      </div>
+      <button class="install-close" onclick="document.getElementById('installBanner').style.display='none'">×</button>
+    </div>
+
+    <div class="section-label">اختر اليوم</div>
+    <div class="day-grid" id="dayGrid"></div>
+    <div id="logContent"></div>
+  </div>
+
+  <!-- ══════════ SCREEN: GUIDE ══════════ -->
+  <div id="s-guide" class="screen">
+    <div class="page-title">دليل التمارين</div>
+    <p class="page-sub">اضغط على أي تمرين للتفاصيل</p>
+    <div class="filter-row" id="guideFilters"></div>
+    <div class="card-flush" id="guideList"></div>
+  </div>
+
+  <!-- ══════════ SCREEN: HISTORY ══════════ -->
+  <div id="s-history" class="screen">
+    <div class="page-title">السجل</div>
+    <p class="page-sub" id="histSub"></p>
+    <div class="card-flush" id="histList"></div>
+  </div>
+
+  <!-- ══════════ SCREEN: STATS ══════════ -->
+  <div id="s-stats" class="screen">
+    <div class="page-title">إحصائيات</div>
+    <p class="page-sub">ملخص أدائك الكامل</p>
+
+    <div class="stats-grid" id="statsGrid"></div>
+
+    <div class="section-label">توزيع التمارين</div>
+    <div class="card" id="typeChart"></div>
+
+    <div class="section-label">أفضل أداء (PR)</div>
+    <div class="card-flush" style="padding:0 16px" id="prsList"></div>
+
+    <div class="section-label">الوزن</div>
+    <div class="card" id="weightSection"></div>
+    <div class="card-flush" style="padding:0 16px;margin-bottom:10px" id="weightList"></div>
+    <div class="section-label">سجّل وزنك</div>
+    <div class="card">
+      <div class="wt-form">
+        <input class="wt-inp" type="number" id="wtInput" placeholder="الوزن (كجم)" step="0.1" inputmode="decimal">
+        <button class="wt-btn" onclick="saveWeight()">سجّل</button>
+      </div>
+      <div style="font-size:12px;color:var(--text3)">البداية 84 كجم — الهدف 75 كجم</div>
+    </div>
+  </div>
+
+  <!-- ══════════ TAB BAR ══════════ -->
+  <div class="tabbar">
+    <button class="tab on" onclick="nav('log',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>
+      <span>تسجيل</span>
+    </button>
+    <button class="tab" onclick="nav('guide',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+      <span>دليل</span>
+    </button>
+    <button class="tab" onclick="nav('history',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      <span>السجل</span>
+    </button>
+    <button class="tab" onclick="nav('stats',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+      <span>إحصائيات</span>
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════ DATA ══════════
+const DAYS = [
+  { id:'push', name:'Push', sub:'صدر · كتف · ترايسبس', cls:'pill-red',
+    exs:[
+      {name:'Incline Chest Press',sets:4,target:'10-12',p1:'4×10',p2:'4×8',p3:'4×6 ثقيل',
+       muscles:{p:['صدر علوي'],s:['كتف أمامي','ترايسبس']},
+       how:'استلق على البنش بزاوية 30-35°. المسكة أعرض من الكتفين. انزل البار ببطء 3 ثوانٍ حتى يلمس الصدر العلوي. ادفع للأعلى مع زفير بدون قفل المرفقين.',
+       tip:'زاوية 30° تستهدف الصدر العلوي أكثر من 45°. فكّر أنك تضغط الذراعين نحو بعض في الأعلى.'},
+      {name:'Chest Press أفقي',sets:3,target:'10-12',p1:'3×12',p2:'3×10',p3:'3×8',
+       muscles:{p:['صدر أوسط'],s:['كتف أمامي','ترايسبس']},
+       how:'الكتفين للخلف والصدر مرفوع طوال الوقت. انزل الوزن بتحكم 2-3 ثوانٍ. لا تعتمد على رجليك للدفع.',
+       tip:'إذا حسيت الكتف أكثر من الصدر، قلل الوزن واركز على عصر الصدر في الأعلى.'},
+      {name:'Cable Fly',sets:3,target:'12-15',p1:'3×12',p2:'3×12',p3:'سوبرسيت',
+       muscles:{p:['صدر كامل'],s:[]},
+       how:'الكيبل من الأعلى أو المنتصف. ذراعيك منحنيتين قليلاً. احضن وكأنك تعانق شجرة. عصر قوي في المنتصف.',
+       tip:'تمرين عزل ممتاز — الوزن الخفيف مع التركيز على العصر أفضل من الوزن الثقيل.'},
+      {name:'Triceps Pushdown',sets:3,target:'12',p1:'3×12',p2:'سوبرسيت',p3:'3×15',
+       muscles:{p:['ترايسبس'],s:[]},
+       how:'المرفقين ثابتين جنب جسمك. ادفع للأسفل حتى اكتمال الحركة. ارجع ببطء مع مقاومة.',
+       tip:'ثبّت مرفقيك — إذا تحركا تحول التمرين للكتف. الحركة فقط في المرفق.'},
+    ]},
+  { id:'pull', name:'Pull', sub:'ظهر · بايسبس', cls:'pill-blue',
+    exs:[
+      {name:'Lat Pulldown',sets:4,target:'10-12',p1:'4×10',p2:'4×8',p3:'3×max',
+       muscles:{p:['ظهر (لاتس)'],s:['بايسبس','ريس']},
+       how:'انحنِ للخلف 15°. اسحب البار نحو الصدر العلوي مع إبراز القفص الصدري. فكّر أنك تشد مرفقيك للأسفل نحو جيبيك.',
+       tip:'اسحب بالمرفقين لا باليدين — هذا يضاعف الإحساس بالظهر.'},
+      {name:'Seated Row',sets:3,target:'10-12',p1:'3×12',p2:'4×10',p3:'سوبرسيت',
+       muscles:{p:['ظهر أوسط'],s:['بايسبس','ترابيزيوس']},
+       how:'ظهرك مستقيم ولا تتمايل للخلف كثيراً. اشد نحو السرة واعصر لوحي الكتف في الأعلى. ارجع ببطء مع مط الظهر.',
+       tip:'قصّر مدى الحركة أفضل من التمايل — الجودة أهم من الوزن.'},
+      {name:'Face Pull',sets:3,target:'15',p1:'3×15',p2:'3×15',p3:'سوبرسيت',
+       muscles:{p:['كتف خلفي','ريس'],s:['ترابيزيوس']},
+       how:'الكيبل بمستوى الوجه أو أعلى. اشد الحبل نحو وجهك مع فتح الذراعين للجانبين. المرفقين بمستوى الأذنين.',
+       tip:'أهم تمرين لصحة الكتف على المدى البعيد — لا تهمله أبداً.'},
+      {name:'Bicep Curl',sets:3,target:'12',p1:'3×12',p2:'سوبرسيت',p3:'دروبسيت',
+       muscles:{p:['بايسبس'],s:['براكياليس']},
+       how:'المرفقين ثابتين جنب الجسم. ارفع ببطء (2ث) وانزل أبطأ (3ث). لا تتمايل.',
+       tip:'النزول البطيء (Eccentric) هو ما يبني البايسبس فعلاً — كثيرون يهملونه.'},
+    ]},
+  { id:'legs', name:'Legs', sub:'أرجل · Core', cls:'pill-green',
+    exs:[
+      {name:'Leg Press',sets:4,target:'10-12',p1:'3×12',p2:'4×12',p3:'4×15',
+       muscles:{p:['كوادريسبس'],s:['غلوتيوس','هامسترينج']},
+       how:'القدمان في منتصف اللوح. انزل حتى 90° في الركبة. لا ترفع الوركين. ادفع عبر الكعب.',
+       tip:'قدم عالية = غلوتيوس أكثر، قدم منخفضة = كواد أكثر.'},
+      {name:'Hamstring Curl',sets:3,target:'12',p1:'3×12',p2:'4×12',p3:'سوبرسيت',
+       muscles:{p:['هامسترينج'],s:['غلوتيوس']},
+       how:'استلق مريح. اثنِ الركبة بتحكم كامل. تثبيت لحظة في الأعلى. انزل ببطء.',
+       tip:'لا تسمح للوركين برفعة — هذا يخفف التحفيز ويزيد خطر الإصابة.'},
+      {name:'Leg Extension',sets:3,target:'12',p1:'3×12',p2:'3×12',p3:'دروبسيت',
+       muscles:{p:['كوادريسبس'],s:[]},
+       how:'الظهر مستقيم. ارفع حتى مد كامل مع تثبيت لحظة. انزل ببطء.',
+       tip:'تمرين عزل — وزن خفيف مع تثبيت 2ث في الأعلى أفضل من ثقيل بدون تحكم.'},
+      {name:'Calf Raises',sets:3,target:'15-20',p1:'3×15',p2:'4×20',p3:'دروبسيت',
+       muscles:{p:['بطة الساق (Gastrocnemius)'],s:['Soleus']},
+       how:'ارفع على أصابع القدم بالكامل. تثبيت 2-3 ثوانٍ في الأعلى. انزل ببطء حتى الإطالة الكاملة.',
+       tip:'البطء والتثبيت في الأعلى هو سر تحفيز البطة — مو الوزن.'},
+      {name:'Plank',sets:3,target:'45-60ث',p1:'3×45ث',p2:'3×60ث',p3:'فاريشنز',
+       muscles:{p:['بطن (Core)'],s:['كتف','غلوتيوس']},
+       how:'على المرفقين. الجسم خط مستقيم من الرأس للكعب. شد البطن وضغط الغلوتيوس.',
+       tip:'30 ثانية صحيحة أفضل من دقيقة بشكل خطأ.'},
+      {name:'Crunches',sets:3,target:'20',p1:'3×20',p2:'3×25',p3:'هانغنغ ني رايز',
+       muscles:{p:['بطن علوي'],s:[]},
+       how:'يداك خلف الرأس بدون سحب. ارفع الكتفين فقط. انزل ببطء مع مقاومة.',
+       tip:'الكرانش يستهدف البطن العلوي — للبطن الكامل أضف Hanging Knee Raise.'},
+    ]},
+  { id:'shoulders', name:'Shoulders', sub:'كتف · ترايسبس', cls:'pill-amber',
+    exs:[
+      {name:'Shoulder Press',sets:4,target:'10-12',p1:'3×12',p2:'4×8',p3:'4×6',
+       muscles:{p:['كتف أمامي','كتف جانبي'],s:['ترايسبس']},
+       how:'دمبلز على مستوى الكتف. ادفع مباشرة للأعلى. لا تقوس ظهرك.',
+       tip:'الدمبل أأمن للكتف من البار — يسمح بحركة طبيعية للمفصل.'},
+      {name:'Lateral Raises',sets:3,target:'15-20',p1:'3×15',p2:'دروبسيت',p3:'سوبرسيت',
+       muscles:{p:['كتف جانبي'],s:[]},
+       how:'ارفع الذراعين جانباً حتى مستوى الكتف. المرفق فوق المعصم قليلاً (كأنك تسكب كوب).',
+       tip:'هذا التمرين يُبنى بالحجم لا بالوزن. 5كجم صح أفضل من 10كجم خطأ.'},
+      {name:'Rear Delt Fly',sets:3,target:'12-15',p1:'3×12',p2:'3×12',p3:'سوبرسيت',
+       muscles:{p:['كتف خلفي'],s:['ترابيزيوس']},
+       how:'انحنِ للأمام أو على بنش. ارفع الذراعين للجانبين مع ثني المرفقين قليلاً.',
+       tip:'الكتف الخلفي غالباً ضعيف — تقويته يحسن شكل الكتف ويحمي المفصل.'},
+      {name:'Triceps Pushdown',sets:3,target:'12',p1:'3×12',p2:'سوبرسيت',p3:'3×15',
+       muscles:{p:['ترايسبس'],s:[]},
+       how:'المرفقين ثابتين. ادفع للأسفل. ارجع ببطء مع مقاومة.',
+       tip:'ثبّت مرفقيك دائماً — الحركة فقط في المرفق.'},
+    ]},
+  { id:'full', name:'Full Body', sub:'جسم كامل', cls:'pill-dim',
+    exs:[
+      {name:'Chest Press',sets:3,target:'10-12',p1:'3×12',p2:'3×10',p3:'3×8',muscles:{p:['صدر'],s:['ترايسبس']},how:'وزن متوسط، تحكم كامل.',tip:''},
+      {name:'Lat Pulldown',sets:3,target:'10-12',p1:'3×12',p2:'3×10',p3:'3×8',muscles:{p:['ظهر'],s:['بايسبس']},how:'اسحب بالمرفقين نحو الصدر.',tip:''},
+      {name:'Leg Press',sets:3,target:'10-12',p1:'3×12',p2:'3×10',p3:'3×8',muscles:{p:['أرجل'],s:['غلوتيوس']},how:'القدمان في المنتصف، انزل 90°.',tip:''},
+      {name:'Lateral Raises',sets:2,target:'12',p1:'2×12',p2:'3×12',p3:'3×12',muscles:{p:['كتف جانبي'],s:[]},how:'ارفع حتى مستوى الكتف.',tip:''},
+      {name:'Bicep Curl',sets:2,target:'12',p1:'2×12',p2:'3×12',p3:'3×12',muscles:{p:['بايسبس'],s:[]},how:'مرفقين ثابتين، انزل ببطء.',tip:''},
+      {name:'Plank',sets:3,target:'45ث',p1:'3×45ث',p2:'3×60ث',p3:'3×60ث',muscles:{p:['Core'],s:[]},how:'جسم مستقيم، شد البطن.',tip:''},
+    ]},
+  { id:'cardio', name:'كارديو', sub:'HIIT · Core', cls:'pill-dim',
+    exs:[
+      {name:'تريدميل HIIT',sets:1,target:'20 د',p1:'20 د',p2:'25 د',p3:'30 د',muscles:{p:['قلب وأوعية'],s:[]},how:'40 ث شغل سريع / 20 ث راحة. أو مشي Incline 5-7.',tip:'Zone 2: تقدر تتكلم بصعوبة خفيفة — هذا الأفضل لحرق الدهون.'},
+      {name:'دراجة ثابتة',sets:1,target:'20 د',p1:'20 د',p2:'25 د',p3:'30 د',muscles:{p:['قلب وأوعية'],s:[]},how:'مقاومة متوسطة، كادنس ثابت.',tip:''},
+      {name:'نط حبل',sets:3,target:'5 د',p1:'3×3 د',p2:'3×5 د',p3:'5×5 د',muscles:{p:['قلب وأوعية','ساق'],s:[]},how:'إيقاع ثابت، لا تنط عالياً.',tip:''},
+      {name:'Plank',sets:3,target:'60ث',p1:'3×45ث',p2:'3×60ث',p3:'فاريشنز',muscles:{p:['Core'],s:[]},how:'جسم مستقيم.',tip:''},
+      {name:'Crunches',sets:3,target:'20',p1:'3×20',p2:'3×25',p3:'3×30',muscles:{p:['بطن'],s:[]},how:'ارفع الكتفين فقط.',tip:''},
+    ]},
+];
+
+// ══════════ STATE ══════════
+let selDay = null, logData = {}, logNote = '';
+let openGuide = null, guideFilter = 'all';
+
+// ══════════ STORAGE ══════════
+const LS = {
+  get: (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+let sessions = LS.get('gym-sessions', []);
+let weights = LS.get('gym-weights', []);
+
+// ══════════ TOAST ══════════
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// ══════════ NAV ══════════
+function nav(id, btn) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('on'));
+  document.getElementById('s-' + id).classList.add('active');
+  if (btn) btn.classList.add('on');
+  if (id === 'guide') renderGuide();
+  if (id === 'history') renderHistory();
+  if (id === 'stats') renderStats();
+}
+
+// ══════════ LOG SCREEN ══════════
+function initLog() {
+  document.getElementById('todayStr').textContent =
+    new Date().toLocaleDateString('ar-SA', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+  const banner = document.getElementById('installBanner');
+  if (!window.matchMedia('(display-mode: standalone)').matches &&
+      !/android/i.test(navigator.userAgent) === false || /iphone|ipad/i.test(navigator.userAgent)) {
+    banner.style.display = 'flex';
+  }
+  setTimeout(() => { banner.style.display = 'flex'; }, 3000);
+}
+
+function renderDayGrid() {
+  document.getElementById('dayGrid').innerHTML = DAYS.map(d => `
+    <div class="day-card ${selDay === d.id ? 'sel' : ''}" onclick="selectDay('${d.id}')">
+      <div class="dn">${d.name} <span class="pill ${d.cls}" style="font-size:10px">${d.name}</span></div>
+      <div class="ds">${d.sub}</div>
+    </div>`).join('');
+}
+
+function selectDay(id) {
+  selDay = id; logData = {}; logNote = '';
+  renderDayGrid(); renderLogContent();
+}
+
+function renderLogContent() {
+  const c = document.getElementById('logContent');
+  if (!selDay) { c.innerHTML = ''; return; }
+  const day = DAYS.find(d => d.id === selDay);
+  if (!logData[selDay]) logData[selDay] = {};
+  const ld = logData[selDay];
+
+  let html = `<div class="section-label">${day.name} — سجّل أداءك</div>`;
+
+  day.exs.forEach((ex, ei) => {
+    if (!ld[ei]) ld[ei] = { sets: [] };
+    const done = ld[ei].sets.filter(s => s.done).length;
+    html += `<div class="ex-block">
+      <div class="ex-hdr">
+        <span class="ex-hdr-name">${ex.name}</span>
+        <span class="pill pill-dim">${done}/${ex.sets} · ${ex.target}</span>
+      </div>
+      <div class="set-labels">
+        <span class="set-lbl">رقم</span>
+        <span class="set-lbl">وزن كجم</span>
+        <span class="set-lbl">تكرار/ث</span>
+        <span class="set-lbl"></span>
+      </div>`;
+    for (let s = 0; s < ex.sets; s++) {
+      if (!ld[ei].sets[s]) ld[ei].sets[s] = { w: '', r: '', done: false };
+      const set = ld[ei].sets[s];
+      html += `<div class="set-row">
+        <span class="set-num">${s+1}</span>
+        <input class="set-inp" type="number" inputmode="decimal" min="0" step="0.5" placeholder="—" value="${set.w}"
+          oninput="setVal(${ei},${s},'w',this.value)" onfocus="this.select()">
+        <input class="set-inp" type="number" inputmode="numeric" min="0" placeholder="${ex.target}" value="${set.r}"
+          oninput="setVal(${ei},${s},'r',this.value)" onfocus="this.select()">
+        <button class="set-check ${set.done?'done':''}" onclick="toggleSet(${ei},${s})">✓</button>
+      </div>`;
+    }
+    const doneCount = ld[ei].sets.filter(s => s.done).length;
+    const pct = Math.round(doneCount / ex.sets * 100);
+    html += `<div class="prog-wrap">
+      <div class="prog-info"><span>${doneCount}/${ex.sets}</span><span>${pct}%</span></div>
+      <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
+    </div></div>`;
+  });
+
+  const totalDone = day.exs.reduce((s,_,ei) => s + (ld[ei]?.sets.filter(x=>x.done).length||0), 0);
+  const totalSets = day.exs.reduce((s,ex) => s + ex.sets, 0);
+  const pct = totalSets ? Math.round(totalDone/totalSets*100) : 0;
+
+  html += `<div class="section-label">ملاحظات (اختياري)</div>
+  <textarea class="note-inp" rows="2" placeholder="طاقة، إحساس، وجع، أي ملاحظة..." oninput="logNote=this.value">${logNote}</textarea>
+  <div class="card" style="padding:10px 14px;margin-top:10px">
+    <div class="prog-info" style="margin-bottom:6px"><span>التقدم الكلي: ${totalDone}/${totalSets}</span><span>${pct}%</span></div>
+    <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
+  </div>
+  <button class="btn-primary" onclick="saveSession()" ${totalDone===0?'disabled':''}>
+    حفظ التمرين — ${totalDone} جولة
+  </button>`;
+  c.innerHTML = html;
+}
+
+function setVal(ei, si, key, val) {
+  if (!logData[selDay]) logData[selDay] = {};
+  if (!logData[selDay][ei]) logData[selDay][ei] = { sets: [] };
+  if (!logData[selDay][ei].sets[si]) logData[selDay][ei].sets[si] = { w:'', r:'', done:false };
+  logData[selDay][ei].sets[si][key] = val;
+}
+
+function toggleSet(ei, si) {
+  const ld = logData[selDay];
+  if (!ld?.[ei]?.sets?.[si]) return;
+  ld[ei].sets[si].done = !ld[ei].sets[si].done;
+  renderLogContent();
+}
+
+function saveSession() {
+  const day = DAYS.find(d => d.id === selDay);
+  const ld = logData[selDay] || {};
+  const exercises = day.exs.map((ex, ei) => ({
+    name: ex.name,
+    sets: (ld[ei]?.sets||[]).filter(s=>s.done).map(s=>({w:parseFloat(s.w)||0, r:parseInt(s.r)||0}))
+  })).filter(e => e.sets.length > 0);
+
+  const totalVol = exercises.reduce((s,e) => s + e.sets.reduce((ss,set) => ss+set.w*set.r, 0), 0);
+  const now = new Date();
+  const session = {
+    id: Date.now(),
+    date: now.toLocaleDateString('ar-SA', {weekday:'long',year:'numeric',month:'long',day:'numeric'}),
+    dateShort: now.toLocaleDateString('ar-SA', {month:'short',day:'numeric'}),
+    ts: now.getTime(),
+    dayId: selDay, dayName: day.name, dayCls: day.cls,
+    exercises, note: logNote,
+    totalVol: Math.round(totalVol),
+    totalSets: exercises.reduce((s,e)=>s+e.sets.length,0)
+  };
+  sessions.unshift(session);
+  if (sessions.length > 300) sessions = sessions.slice(0,300);
+  LS.set('gym-sessions', sessions);
+  toast('تم الحفظ!');
+  logData = {}; logNote = ''; selDay = null;
+  renderDayGrid();
+  document.getElementById('logContent').innerHTML = '';
+}
+
+// ══════════ GUIDE ══════════
+function renderGuide() {
+  const categories = ['all', ...DAYS.map(d => d.id)];
+  const catNames = { all:'الكل', push:'Push', pull:'Pull', legs:'Legs', shoulders:'Shoulders', full:'Full Body', cardio:'كارديو' };
+
+  document.getElementById('guideFilters').innerHTML = categories.map(c => `
+    <button class="filter-btn ${guideFilter===c?'on':''}" onclick="setGuideFilter('${c}')">${catNames[c]}</button>`).join('');
+
+  const allExs = [];
+  DAYS.forEach(d => d.exs.forEach(ex => allExs.push({ ...ex, dayId: d.id, dayName: d.name, cls: d.cls })));
+  const filtered = guideFilter === 'all' ? allExs : allExs.filter(e => e.dayId === guideFilter);
+  // dedupe by name
+  const seen = new Set();
+  const unique = filtered.filter(e => { if (seen.has(e.name)) return false; seen.add(e.name); return true; });
+
+  document.getElementById('guideList').innerHTML = unique.map((ex, i) => `
+    <div class="guide-item">
+      <div class="guide-hdr" onclick="toggleGuide(${i})">
+        <div>
+          <div class="guide-name">${ex.name}</div>
+          <div style="margin-top:4px"><span class="pill ${ex.cls}" style="font-size:10px">${ex.dayName}</span></div>
+        </div>
+        <span class="chevron ${openGuide===i?'open':''}" id="chev-${i}">›</span>
+      </div>
+      <div class="guide-body ${openGuide===i?'open':''}" id="gb-${i}">
+        <div class="guide-section">
+          <div class="guide-section-lbl">العضلات</div>
+          <div class="muscle-chips">
+            ${ex.muscles.p.map(m=>`<span class="muscle-chip primary">${m}</span>`).join('')}
+            ${ex.muscles.s.map(m=>`<span class="muscle-chip">${m}</span>`).join('')}
+          </div>
+        </div>
+        <div class="guide-section">
+          <div class="guide-section-lbl">الجولات حسب المرحلة</div>
+          <div class="guide-sets-grid">
+            <div class="guide-set-box"><div class="guide-set-val">${ex.p1}</div><div class="guide-set-lbl">مرحلة 1</div></div>
+            <div class="guide-set-box"><div class="guide-set-val">${ex.p2}</div><div class="guide-set-lbl">مرحلة 2</div></div>
+            <div class="guide-set-box"><div class="guide-set-val">${ex.p3}</div><div class="guide-set-lbl">مرحلة 3</div></div>
+          </div>
+        </div>
+        ${ex.how ? `<div class="guide-section">
+          <div class="guide-section-lbl">طريقة الأداء</div>
+          <div class="guide-section-txt">${ex.how}</div>
+        </div>` : ''}
+        ${ex.tip ? `<div class="tip-box">${ex.tip}</div>` : ''}
+      </div>
+    </div>`).join('');
+}
+
+function setGuideFilter(f) { guideFilter = f; openGuide = null; renderGuide(); }
+function toggleGuide(i) { openGuide = openGuide === i ? null : i; renderGuide(); }
+
+// ══════════ HISTORY ══════════
+function renderHistory() {
+  const el = document.getElementById('histList');
+  const sub = document.getElementById('histSub');
+  sub.textContent = `${sessions.length} جلسة مسجلة`;
+  if (!sessions.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">📋</div>لا يوجد تمارين محفوظة بعد<br>ابدأ بتسجيل أول تمرين!</div>';
+    return;
+  }
+  el.innerHTML = sessions.slice(0,60).map(s => `
+    <div class="hist-item">
+      <div class="hist-date">${s.date}</div>
+      <div class="hist-name">${s.dayName} <span class="pill ${s.dayCls}">${s.dayName}</span></div>
+      <div class="hist-stats">
+        <span class="hist-stat"><strong>${s.exercises.length}</strong> تمارين</span>
+        <span class="hist-stat"><strong>${s.totalSets||0}</strong> جولات</span>
+        ${s.totalVol ? `<span class="hist-stat">حجم <strong>${s.totalVol.toLocaleString()}</strong>كجم</span>` : ''}
+      </div>
+      ${s.note ? `<div class="hist-note-text">"${s.note.slice(0,70)}${s.note.length>70?'...':''}"</div>` : ''}
+    </div>`).join('');
+}
+
+// ══════════ STATS ══════════
+function renderStats() {
+  const total = sessions.length;
+  const totalSets = sessions.reduce((t,s) => t+(s.totalSets||0), 0);
+  const totalVol = sessions.reduce((t,s) => t+(s.totalVol||0), 0);
+  const lastDate = sessions[0]?.dateShort || '—';
+
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-box"><div class="stat-val">${total}</div><div class="stat-lbl">إجمالي التمارين</div></div>
+    <div class="stat-box"><div class="stat-val">${totalSets}</div><div class="stat-lbl">إجمالي الجولات</div></div>
+    <div class="stat-box"><div class="stat-val">${(totalVol/1000).toFixed(1)}t</div><div class="stat-lbl">إجمالي الحجم</div></div>
+    <div class="stat-box"><div class="stat-val" style="font-size:18px">${lastDate}</div><div class="stat-lbl">آخر تمرين</div></div>`;
+
+  const types = {};
+  sessions.forEach(s => { types[s.dayName] = (types[s.dayName]||0) + 1; });
+  const maxT = Math.max(...Object.values(types), 1);
+  document.getElementById('typeChart').innerHTML = Object.entries(types)
+    .sort((a,b)=>b[1]-a[1])
+    .map(([k,v]) => `
+      <div class="bar-chart-row">
+        <span class="bar-chart-label">${k}</span>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:${Math.round(v/maxT*100)}%;background:var(--accent-dim)">
+            <span>${v}</span>
+          </div>
+        </div>
+      </div>`).join('') || '<div class="empty">لا بيانات</div>';
+
+  // PRs
+  const prs = {};
+  sessions.forEach(s => s.exercises.forEach(ex => ex.sets.forEach(set => {
+    if (!set.w || !set.r) return;
+    const vol = set.w * set.r;
+    if (!prs[ex.name] || vol > prs[ex.name].vol)
+      prs[ex.name] = { vol, w: set.w, r: set.r, date: s.dateShort };
+  })));
+  const prKeys = Object.keys(prs);
+  document.getElementById('prsList').innerHTML = prKeys.length ?
+    prKeys.sort().map(k => `
+      <div class="pr-row">
+        <div class="pr-name">${k}</div>
+        <div style="text-align:left">
+          <div class="pr-val">${prs[k].w}كجم × ${prs[k].r}</div>
+          <div class="pr-date">${prs[k].date}</div>
+        </div>
+      </div>`).join('') :
+    '<div class="empty">سجّل تمارين عشان تظهر هنا</div>';
+
+  // Weight section
+  const wStart = 84, wGoal = 75;
+  const wCur = weights.length ? weights[0].val : wStart;
+  const wLost = Math.max(0, wStart - wCur);
+  const wPct = Math.min(100, Math.round(wLost / (wStart - wGoal) * 100));
+  document.getElementById('weightSection').innerHTML = `
+    <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--text2);margin-bottom:8px">
+      <span>البداية ${wStart} كجم</span>
+      <strong style="color:var(--text)">${wCur} كجم</strong>
+      <span>الهدف ${wGoal} كجم</span>
+    </div>
+    <div class="prog-bar" style="height:6px">
+      <div class="prog-fill" style="width:${wPct}%"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-top:5px">
+      <span>خسرت ${wLost.toFixed(1)} كجم</span>
+      <span>${wPct}%</span>
+      <span>باقي ${Math.max(0,wCur-wGoal).toFixed(1)} كجم</span>
+    </div>`;
+
+  renderWeightList();
+}
+
+function renderWeightList() {
+  const el = document.getElementById('weightList');
+  if (!weights.length) { el.innerHTML = '<div class="empty" style="padding:20px">لم تسجل وزناً بعد</div>'; return; }
+  el.innerHTML = weights.slice(0,20).map((w, i) => {
+    const prev = weights[i+1];
+    const diff = prev ? (w.val - prev.val) : 0;
+    const diffStr = diff === 0 ? '' : `<span class="wt-entry-diff" style="color:${diff<0?'var(--green)':'var(--red)'}">${diff>0?'+':''}${diff.toFixed(1)}</span>`;
+    return `<div class="wt-entry">
+      <span class="wt-entry-date">${w.date}</span>
+      <span style="display:flex;align-items:center;gap:10px">${diffStr}<span class="wt-entry-val">${w.val} كجم</span></span>
+    </div>`;
+  }).join('');
+}
+
+function saveWeight() {
+  const inp = document.getElementById('wtInput');
+  const val = parseFloat(inp.value);
+  if (!val || val < 30 || val > 300) { toast('أدخل وزناً صحيحاً'); return; }
+  const now = new Date();
+  weights.unshift({ id:Date.now(), val, date:now.toLocaleDateString('ar-SA',{month:'short',day:'numeric',weekday:'short'}) });
+  LS.set('gym-weights', weights);
+  inp.value = '';
+  renderStats();
+  toast('تم تسجيل الوزن!');
+}
+
+// ══════════ INIT ══════════
+initLog();
+renderDayGrid();
+</script>
+</body>
+</html>
